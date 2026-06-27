@@ -1,0 +1,36 @@
+### GET request to fetch quiz games from the API source
+GET {{URL}}/fetch
+
+### POST request for User Registration
+POST {{URL}}/auth/register
+Content-Type: application/x-www-form-urlencoded
+
+first_name=John &
+last_name=Doe &
+email=user1@user.com &
+username=user1 &
+password=Asdqwe123!@# &
+password_confirm=Asdqwe123!@# &
+type=user
+
+### GET request for User Login
+GET {{URL}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+username=user &
+password=Asdqwe123!@#
+
+> {%
+    client.global.set("TOKEN", response.body.session.token)
+%}
+
+### POST request for Guest Login
+POST {{URL}}/auth/login/guest
+Content-Type: application/x-www-form-urlencoded
+
+### GET request for verifying user (via token)
+< {%
+    client.global.get("TOKEN")
+ %}
+GET {{URL}}/auth/me
+Authorization: Token {{TOKEN}}

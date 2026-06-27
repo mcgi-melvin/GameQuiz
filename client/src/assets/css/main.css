@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@import './base.css';
+
+html {
+    overflow: hidden;
+}
+
+body {
+    overflow: hidden;
+}

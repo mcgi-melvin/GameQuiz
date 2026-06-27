@@ -1,0 +1,72 @@
+networks:
+  application:
+services:
+  client:
+    image: digizan/game-quiz-client:latest
+    build:
+      context: client
+      dockerfile: Dockerfile
+    container_name: game-quiz-client
+    restart: always
+    develop:
+      watch:
+        - path: ./client
+          target: /app
+          ignore:
+            - node_modules/
+          action: sync
+        - path: ./client/package.json
+          target: /app/package.json
+          action: rebuild
+    ports:
+      - "5173:5173"
+    volumes:
+      #- ./Client:/app
+      - game_quiz_client:/app/node_modules
+    command: "npm run dev -- --host --port 5173"
+    networks:
+      - application
+  server:
+    image: digizan/game-quiz-server:latest
+    build:
+      context: server
+      dockerfile: Dockerfile
+    container_name: game-quiz-server
+    develop:
+      watch:
+        - path: ./server
+          target: /var/www/html
+          ignore:
+            - node_modules/
+          action: sync
+        - path: ./server/package.json
+          target: /var/www/html/package.json
+          action: rebuild
+    restart: always
+    ports:
+      - "3000:3000"
+      #volumes:
+      # - ./Server:/var/www/html
+    networks:
+      - application
+    depends_on:
+      - db
+  db:
+    image: mysql:latest
+    container_name: game-quiz-db
+    restart: always
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./server/database/migrations:/docker-entrypoint-initdb.d
+      - mysql_quiz_game_data:/var/lib/mysql
+    environment:
+      - MYSQL_USER=game_quiz_user
+      - MYSQL_PASSWORD=Asdqwe123
+      - MYSQL_DATABASE=game_quiz
+      - MYSQL_ROOT_PASSWORD=Asdqwe123
+    networks:
+      - application
+volumes:
+  mysql_quiz_game_data:
+  game_quiz_client:
